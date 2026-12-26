@@ -65,7 +65,14 @@ local hid=false
 local setH=function(v)hid=v w.Visible=not v rs.Visible=v end
 mb.MouseButton1Click:Connect(function()setH(true)end)
 xb.MouseButton1Click:Connect(function()sg:Destroy()end)
-rs.MouseButton1Click:Connect(function()setH(false)end)
+-- перетаскивание rs
+local rsDrag,rsStart,rsPos=false,nil,nil
+rs.InputBegan:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then rsDrag=true rsStart=i.Position rsPos=rs.Position i.Changed:Connect(function()if i.UserInputState==Enum.UserInputState.End then rsDrag=false end end)end end)
+U.InputChanged:Connect(function(i)if rsDrag and(i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch)then local d=i.Position-rsStart rs.Position=UDim2.new(rsPos.X.Scale,rsPos.X.Offset+d.X,rsPos.Y.Scale,rsPos.Y.Offset+d.Y)end end)
+local rsClickMoved=false
+rs.InputBegan:Connect(function()rsClickMoved=false end)
+rs.InputChanged:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch then rsClickMoved=true end end)
+rs.MouseButton1Click:Connect(function()if not rsClickMoved then setH(false)end end)
 local dg,ds,sp
 local bar=N("Frame",{Size=UDim2.new(1,-70,0,36),Position=UDim2.new(0,10,0,0),BackgroundTransparency=1,ZIndex=4},w)
 bar.InputBegan:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dg=true ds=i.Position sp=w.Position i.Changed:Connect(function()if i.UserInputState==Enum.UserInputState.End then dg=false end end)end end)
